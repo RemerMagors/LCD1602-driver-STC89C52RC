@@ -5,13 +5,17 @@
 /.eide.usr.ctx.json
 /.clangd
 /.clang-format
-
+/.eide
+/.vscode
 
 # project out
 /build
 /bin
 /obj
 /out
+
+# tools
+/tools
 
 # eide template
 *.ept
