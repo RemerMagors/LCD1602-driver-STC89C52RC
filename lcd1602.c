@@ -1,6 +1,8 @@
 #include "public.h"
 #include "lcd1602.h"
 #include <intrins.h>
+#include <STDIO.H>
+void lcd1602_wait_busy(void);
 void delayu(u16 x)
 {
     while(x--);
@@ -20,7 +22,7 @@ void lcd1602_write_cmd(u8 cmd)
     LCD1602_DATAPORT = cmd; //prepare cmd
     _nop_();
     LCD1602_E = 0;          //Write
-    delayu(50);
+    lcd1602_wait_busy();    //等待命令执行完成
 }
 //=============================================
 
@@ -40,7 +42,7 @@ void lcd1602_write_data(u8 value)
     LCD1602_DATAPORT = value;   //Set Data
     _nop_();
     LCD1602_E = 0;              //Write
-    delayu(50);
+    lcd1602_wait_busy();       //等待数据写入完成
 }
 //===================================
 void lcd1602_clear_display(void)
@@ -79,6 +81,7 @@ void lcd1602_display_on_off(bit Display, bit Cursor, bit Blink)
     u8 cmd = 0x08;
     cmd = cmd | ((u8)Display<<2) | ((u8)Cursor<<1) | (u8)Blink;
     lcd1602_write_cmd(cmd);
+    delayu(50);
 }
 
 //============================================================
@@ -124,11 +127,7 @@ bit lcd1602_check_busy(void)
 }
 void lcd1602_wait_busy()
 {
-    do                          //检查忙
-    {
-        lcd1602_check_busy();
-    } while (lcd1602_check_busy());
-
+    while (lcd1602_check_busy());
 }
 //============================================================
 /**
@@ -137,11 +136,14 @@ void lcd1602_wait_busy()
  */
 void lcd1602_init(void)
 {
-    lcd1602_write_cmd(0x01); //Clear Display
-    //delayu(1600);
-    lcd1602_write_cmd(0x38); //8 bit data interface, 2 line display, 5x7 dot matrix
-    lcd1602_display_on_off(1, 1, 0); // display on, cursor off, blink off
-    lcd1602_entry_mode(1, 0);
+    delayu(15000);                           //上电后等待稳定
+    lcd1602_write_cmd(0x38);                 //8 bit data interface, 2 line display, 5x7 dot matrix
+    lcd1602_write_cmd(0x38);                 //重复发送，确保上电后识别成功
+    lcd1602_write_cmd(0x38);                 //重复发送，确保上电后识别成功
+    lcd1602_display_on_off(0, 0, 0);         //先关闭显示，防止初始化过程闪烁
+    lcd1602_clear_display();                 //清屏
+    lcd1602_entry_mode(1, 0);                //设置写入后地址自增，关闭移位
+    lcd1602_display_on_off(1, 0, 0);         //显示开，光标关，闪烁关
 }
 //===================================
 /**
@@ -199,4 +201,11 @@ void lcd1602_show_str(bit x, u8 y, u8 *str)
     {
         lcd1602_show_char(x, y+i, *str);
     }
+}
+//=================================================
+void lcd1602_show_num(bit x, u8 y, float num)
+{
+    u8 num2str[16];
+    sprintf(num2str, "%.2f", num);
+    lcd1602_show_str(x, y, num2str);
 }
