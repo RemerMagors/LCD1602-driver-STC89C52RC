@@ -203,9 +203,17 @@ void lcd1602_show_str(bit x, u8 y, u8 *str)
     }
 }
 //=================================================
-void lcd1602_show_num(bit x, u8 y, float num)
-{
+/**
+ * @brief 在lcd1602上显示一个字符串
+ * 
+ * @param x 行 0-1
+ * @param y 列 0-40
+ * @param num 要显示的数字，算上小数点最多15个字符
+ * @param dot 格式说明，保留小数点后几位，不进行四舍五入, %.nf
+ */
+void lcd1602_show_num(bit x, u8 y, float num, const char *dot)
+{   
     u8 num2str[16];
-    sprintf(num2str, "%.2f", num);
+    sprintf(num2str, dot, num);
     lcd1602_show_str(x, y, num2str);
 }

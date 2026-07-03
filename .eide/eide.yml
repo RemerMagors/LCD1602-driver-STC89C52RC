@@ -11,6 +11,9 @@ virtualFolder:
     - path: public.h
     - path: lcd1602.c
     - path: lcd1602.h
+    - path: xpt2046.c
+    - path: xpt2046.h
+    - path: public.c
   folders: []
 dependenceList: []
 outDir: build

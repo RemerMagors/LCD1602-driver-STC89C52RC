@@ -21,7 +21,7 @@ void lcd1602_set_CGRAM_addr(u8 addr);
 void lcd1602_entry_mode(bit I_D, bit Shift);
 void lcd1602_show_char(bit x, u8 y, u8 character);
 void lcd1602_show_str(bit x, u8 y, u8 *str);
-void lcd1602_show_num(bit x, u8 y, float num);
+void lcd1602_show_num(bit x, u8 y, float num, const char *dot);
 
 //===============================
 #endif
